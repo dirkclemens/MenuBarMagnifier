@@ -2,19 +2,56 @@
 
 A macOS utility that lives in the menu bar and provides a circular magnifying
 lens (similar to the loupe in the macOS color picker). On mouse-button release
-the magnified area is copied to the clipboard.
+the magnified area or the pixel color is copied to the clipboard.
+
+---
+
+## Screenshots
+
+![screenshot](./screenshot.png)
 
 ---
 
 ## How It Works
 
 1. Launch the app → it appears as an icon in the menu bar (no Dock icon).
-2. **Left-click** the icon → the magnifier activates immediately.
-3. **Right-click** the icon → context menu with "Activate Magnifier" and "Quit".
+2. **Left-click** the icon → context menu (activate, capture mode, settings, quit).
+3. **Right-click** the icon → activates the magnifier immediately.
 4. The magnifier lens follows the cursor; the system cursor is hidden.
 5. Move the mouse over the area you want to inspect.
-6. **Release the mouse button** → the magnifier disappears and the captured
-   area is copied to the system clipboard as an image.
+6. **Release the mouse button** → the magnifier disappears and the result
+   is copied to the system clipboard (image or color, depending on mode).
+7. **Press Escape** → cancels the magnifier without copying anything.
+
+---
+
+## Capture Modes
+
+The context menu lets you switch between three clipboard modes:
+
+| Mode | Menu item | Clipboard content |
+|------|-----------|-------------------|
+| **Image** (default) | 􁂮 Copy Image | The magnified screen region as a bitmap image |
+| **Color (RGBA)** | 􀝥 Copy Color (RGBA) | Pixel color as `rgba(R, G, B, A)` or `rgb(R, G, B)` (0–255) |
+| **Color (Hex)** | 􀝝 Copy Color (Hex) | Pixel color as `#RRGGBB` or `#RRGGBBAA` |
+
+- The active mode is indicated by a checkmark (✓) in the menu.
+- The selected mode is **persisted across app launches** via `UserDefaults`.
+- For both color modes, the alpha component is only included when the pixel
+  is not fully opaque (A < 255).
+
+---
+
+## Menu Items
+
+| Item | Description |
+|------|-------------|
+| 􀊫 Activate Magnifier | Starts the magnifier lens |
+| 􁂮 Copy Image | Sets capture mode to image |
+| 􀝥 Copy Color (RGBA) | Sets capture mode to RGBA string |
+| 􀝝 Copy Color (Hex) | Sets capture mode to hex string |
+| Launch at Login | Toggles auto-launch via `SMAppService` |
+| 􀆨 Quit | Terminates the app |
 
 ---
 
@@ -145,3 +182,5 @@ static let diameter: CGFloat = 220  // Overall lens size in points
   appear black in the capture (macOS security measure).
 - **First Frames:** The first 1–2 frames after activation may show the
   fallback view while the `SCContentFilter` is being built asynchronously.
+- **Escape Key:** Requires accessibility or input monitoring permissions on
+  some macOS versions to receive global key events.
