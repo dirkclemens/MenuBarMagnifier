@@ -1,189 +1,147 @@
-# MenuBarMagnifier – macOS MenuBar Lupe
+# MenuBarMagnifier – macOS Menu Bar Magnifier
 
-Eine macOS-App, die als MenuBar-Utility läuft und eine kreisförmige Lupe
-(ähnlich der Lupe im macOS-Farbwähler) anzeigt. Mit Mausklick-Release wird
-der vergrößerte Bereich in die Zwischenablage kopiert.
-
----
-
-## Funktionsweise
-
-1. App starten → erscheint als Symbol in der MenuBar (kein Dock-Icon)
-2. **Linksklick** auf das Lupensymbol → Lupe wird sofort aktiviert
-3. **Rechtsklick** → Kontextmenü mit „Lupe aktivieren" und „Beenden"
-4. Lupe erscheint, Mauszeiger wird ausgeblendet
-5. Maus über den gewünschten Bereich bewegen
-6. **Maustaste loslassen** → Lupe verschwindet, Capture wird in die Zwischenablage kopiert
+A macOS utility that lives in the menu bar and provides a circular magnifying
+lens (similar to the loupe in the macOS color picker). On mouse-button release
+the magnified area is copied to the clipboard.
 
 ---
 
-## Architektur
+## How It Works
+
+1. Launch the app → it appears as an icon in the menu bar (no Dock icon).
+2. **Left-click** the icon → the magnifier activates immediately.
+3. **Right-click** the icon → context menu with "Activate Magnifier" and "Quit".
+4. The magnifier lens follows the cursor; the system cursor is hidden.
+5. Move the mouse over the area you want to inspect.
+6. **Release the mouse button** → the magnifier disappears and the captured
+   area is copied to the system clipboard as an image.
+
+---
+
+## Architecture
 
 ```
 MenuBarMagnifierApp (@main, SwiftUI App)
   └── AppDelegate (NSApplicationDelegateAdaptor)
-        ├── NSStatusItem         → MenuBar-Icon (Linksklick / Rechtsklick)
-        └── MagnifierController  → Aktivierung, Timer, Event-Monitoring, async Capture
+        ├── NSStatusItem         → Menu bar icon (left-click / right-click)
+        └── MagnifierController  → Activation, timer, event monitoring, async capture
               └── MagnifierWindow      → NSWindow (borderless, floating, transparent)
-                    └── MagnifierView        → NSView (Zeichnen: Ring, Fadenkreuz, Bild)
+                    └── MagnifierView        → NSView (drawing: ring, crosshair, image)
 ```
 
-### Capture-Pipeline (ScreenCaptureKit)
+### Capture Pipeline (ScreenCaptureKit)
 
 ```
 Timer (60 fps)
   → updateMagnifier()
-      → window.update(mouseLocation:)      // Fenster positionieren
-      → captureAsync(mouseLocation:)        // async Task starten (nur wenn vorheriger fertig)
-          → SCScreenshotManager.captureImage()   // off-main-thread
+      → window.update(mouseLocation:)      // Reposition window on cursor
+      → captureAsync(mouseLocation:)        // Start async Task (only if previous finished)
+          → SCScreenshotManager.captureImage()   // Runs off the main thread
           → MainActor: view.cachedCaptureImage = image
-              → needsDisplay = true → draw() verwendet cached image
+              → needsDisplay = true → draw() renders the cached image
 ```
 
-Der SCContentFilter und die SCStreamConfiguration werden einmalig bei `startMagnifier()`
-erstellt. Nur `sourceRect` wird pro Frame aktualisiert. Ein `isCapturing`-Flag verhindert,
-dass mehrere Captures gleichzeitig laufen.
+The `SCContentFilter` and `SCStreamConfiguration` are created once when the
+magnifier is activated. Only the `sourceRect` is updated per frame. An
+`isCapturing` flag prevents overlapping captures.
 
 ---
 
-## Bugfix-Dokumentation
+## Source Files
 
-### Problem: App hängt nach Aktivierung (Deadlock)
-
-**Symptom:** Nach Klick auf „Lupe aktivieren" passiert nichts sichtbar. Die App hängt
-und kann nur über Xcode (Stop) beendet werden.
-
-**Ursache:** In `MagnifierView.captureScreenSCK()` wurde ScreenCaptureKit **synchron**
-auf dem Main Thread aufgerufen:
-
-```swift
-// ❌ DEADLOCK — alter Code
-let semaphore = DispatchSemaphore(value: 0)
-Task {
-    result = try await SCScreenshotManager.captureImage(...)
-    semaphore.signal()
-}
-semaphore.wait()  // ← blockiert Main Thread
-```
-
-`SCShareableContent.excludingDesktopWindows()` und `SCScreenshotManager.captureImage()`
-dispatchen intern Arbeit auf den **Main Thread**. Da dieser durch `semaphore.wait()` blockiert
-ist, kann die async Task nie abschließen → **klassischer Deadlock**.
-
-Dies wurde 60× pro Sekunde durch den Timer ausgelöst, aber bereits der erste Aufruf hing.
-
-**Lösung:**
-- Capture-Logik aus `MagnifierView.draw()` in `MagnifierController` verschoben
-- Async `Task {}` ohne Semaphore — Ergebnis wird via `@MainActor` in
-  `view.cachedCaptureImage` geschrieben
-- `draw()` zeichnet das zuletzt gecachete Bild (fire-and-forget Muster)
-- `isCapturing`-Flag verhindert Überflutung der async Queue
-
-### Weitere Fixes
-
-| Problem | Fix |
-|---------|-----|
-| `WindowGroup { EmptyView() }` öffnete leeres Fenster | → `Settings { EmptyView() }` |
-| `statusItem.menu = buildMenu()` in `setupStatusBar()` blockierte Linksklick-Action | → Menu wird nur on-demand in `showMenu()` gesetzt |
-| `CGWindowListCreateImage` nicht verfügbar ab macOS 26 | → Vollständig auf ScreenCaptureKit umgestellt |
+| File | Description |
+|------|-------------|
+| `MenuBarMagnifierApp.swift` | `@main` SwiftUI App + AppDelegate (menu bar setup) |
+| `MagnifierController.swift` | Lifecycle control, event monitoring, async screen capture |
+| `MagnifierWindow.swift` | Transparent borderless floating window |
+| `MagnifierView.swift` | Circular lens rendering (NSView) |
 
 ---
 
-## Xcode-Projekt einrichten
+## Xcode Project Setup
 
-### Schritt 1 – Neues Projekt erstellen
+### Step 1 – Create a New Project
 
-1. Xcode öffnen → **File → New → Project**
-2. Plattform: **macOS** → Template: **App**
-3. Einstellungen:
+1. Xcode → **File → New → Project**
+2. Platform: **macOS** → Template: **App**
+3. Settings:
    - Product Name: `MenuBarMagnifier`
    - Interface: **SwiftUI**
    - Language: **Swift**
 
----
+### Step 2 – Info.plist
 
-### Schritt 2 – Quelldateien
-
-| Datei | Beschreibung |
-|-------|-------------|
-| `MenuBarMagnifierApp.swift` | `@main` SwiftUI App + AppDelegate (MenuBar) |
-| `MagnifierController.swift` | Steuerlogik, Event-Monitoring, async Capture |
-| `MagnifierWindow.swift` | Transparentes Floating-Fenster |
-| `MagnifierView.swift` | Kreisförmige Lupendarstellung (NSView) |
-
----
-
-### Schritt 3 – Info.plist
-
-Folgende Keys sind konfiguriert:
+The following keys are configured:
 
 ```xml
+<!-- Menu-bar-only app, no Dock icon -->
 <key>LSUIElement</key>
 <true/>
 
+<!-- Usage description for the screen recording permission dialog -->
 <key>NSScreenCaptureUsageDescription</key>
-<string>MagnifierApp benötigt die Bildschirmaufnahme-Berechtigung...</string>
+<string>MenuBarMagnifier needs screen recording permission to capture
+and magnify the screen content under the cursor.</string>
 
 <key>NSPrincipalClass</key>
 <string>NSApplication</string>
 ```
 
----
-
-### Schritt 4 – App Sandbox deaktivieren
+### Step 3 – Disable App Sandbox
 
 1. Target → **Signing & Capabilities**
-2. **App Sandbox** entfernen (–)
+2. Remove **App Sandbox** (click the **–** button)
 
-> ⚠️ Ohne deaktivierte Sandbox kann ScreenCaptureKit keine Inhalte anderer Apps erfassen.
+> ⚠️ The sandbox must be disabled so that ScreenCaptureKit can capture
+> content from other applications.
+
+### Step 4 – Build & Run
+
+1. **⌘R** – build and run.
+2. On first launch grant **Screen Recording** permission:
+   - System Settings → Privacy & Security → Screen Recording
+   - Enable the toggle for MenuBarMagnifier
+   - Restart the app
 
 ---
 
-### Schritt 5 – Build & Run
-
-1. **⌘R** – App bauen und starten
-2. Bei erstem Start: **Bildschirmaufnahme-Berechtigung** erteilen
-   - Systemeinstellungen → Datenschutz & Sicherheit → Bildschirmaufnahme
-   - MenuBarMagnifier aktivieren
-   - App neu starten
-
----
-
-## Konfiguration
+## Configuration
 
 In `MagnifierView.swift`:
 
 ```swift
-let captureRadius: CGFloat    = 27   // Erfassungsradius (kleiner = mehr Zoom)
-private let borderWidth: CGFloat      = 3.5  // Randbreite
-private let crosshairLength: CGFloat  = 16   // Fadenkreuz-Armlänge
-private let crosshairGap: CGFloat     = 5    // Lücke in Fadenkreuzmitte
+let captureRadius: CGFloat    = 27   // Capture radius in pt (smaller = more zoom)
+private let borderWidth: CGFloat      = 3.5  // White border ring width
+private let crosshairLength: CGFloat  = 16   // Crosshair arm length
+private let crosshairGap: CGFloat     = 5    // Gap around center point
 ```
 
 In `MagnifierWindow.swift`:
 
 ```swift
-static let diameter: CGFloat = 220  // Gesamtgröße der Lupe in Punkten
+static let diameter: CGFloat = 220  // Overall lens size in points
 ```
 
-**Zoom-Faktor:** `diameter / (captureRadius × 2)` → bei Standardwerten ≈ **4×**
+**Zoom factor:** `diameter / (captureRadius × 2)` → default ≈ **4×**
 
 ---
 
-## Systemvoraussetzungen
+## System Requirements
 
-- macOS 15.0+ (Sequoia) / getestet mit Deployment Target macOS 26
-- ScreenCaptureKit Framework
-- Bildschirmaufnahme-Berechtigung (Systemeinstellungen)
-- Deaktivierte App Sandbox
+- macOS 15.0+ (Sequoia) / tested with deployment target macOS 26
+- ScreenCaptureKit framework
+- Screen Recording permission (System Settings)
+- App Sandbox disabled
 
 ---
 
-## Bekannte Einschränkungen
+## Known Limitations
 
-- **Multi-Monitor:** Die Y-Koordinaten-Konversion ist auf den Hauptmonitor
-  optimiert. Multi-Monitor-Konfigurationen können leichte Versätze zeigen.
-- **App Store:** Nicht kompatibel (erfordert deaktivierte Sandbox).
-- **Geschützte Inhalte:** DRM-geschützte Inhalte erscheinen schwarz (macOS-Sicherheit).
-- **Erste Frames:** Die ersten 1–2 Frames nach Aktivierung zeigen ggf. den Fallback,
-  bis der SCContentFilter asynchron erstellt wurde.
+- **Multi-Monitor:** The Y-coordinate conversion is optimized for the primary
+  display. Configurations with monitors above the main screen may show a
+  slight offset.
+- **App Store:** Not compatible (requires disabled sandbox).
+- **Protected Content:** DRM-protected content (e.g. streaming video) will
+  appear black in the capture (macOS security measure).
+- **First Frames:** The first 1–2 frames after activation may show the
+  fallback view while the `SCContentFilter` is being built asynchronously.
