@@ -165,10 +165,20 @@ static let diameter: CGFloat = 220  // Overall lens size in points
 
 ## System Requirements
 
-- macOS 15.0+ (Sequoia) / tested with deployment target macOS 26
-- ScreenCaptureKit framework
+- macOS 26.2 or later
 - Screen Recording permission (System Settings)
-- App Sandbox disabled
+
+---
+
+## Download
+
+A ready-to-run build is available on the [Releases](https://github.com/dirkclemens/MenuBarMagnifier/releases/latest) page as `MenuBarMagnifier.dmg` (ad-hoc signed, universal: Apple Silicon and Intel). Since it isn't notarized by Apple, macOS blocks it on first launch. Remove the quarantine flag before opening:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/MenuBarMagnifier.app
+```
+
+Alternatively, right-click the app in Finder and choose "Open".
 
 ---
 

@@ -7,7 +7,6 @@ extension AboutConfiguration {
         tagline: "A magnifying loupe in the menu bar – copy the magnified area or the color of a pixel.",
         links: [
             .sourceCode(URL(string: "https://github.com/dirkclemens/MenuBarMagnifier")!),
-            .website(URL(string: "https://www.adcore.de/public/MenuBarMagnifier/landing.html")!),
             .feedback(URL(string: "https://github.com/dirkclemens/MenuBarMagnifier/issues")!)
         ],
         license: "PolyForm Noncommercial 1.0.0",
