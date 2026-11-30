@@ -184,3 +184,7 @@ static let diameter: CGFloat = 220  // Overall lens size in points
   fallback view while the `SCContentFilter` is being built asynchronously.
 - **Escape Key:** Requires accessibility or input monitoring permissions on
   some macOS versions to receive global key events.
+
+## License
+
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) — see [LICENSE](LICENSE) for details. Free for noncommercial use; commercial use requires a separate license from the author.
