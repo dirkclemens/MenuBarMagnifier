@@ -3,6 +3,7 @@
 //  MenuBarMagnifier
 //
 
+import AboutKit
 import SwiftUI
 import Cocoa
 import ServiceManagement
@@ -159,6 +160,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         menu.addItem(NSMenuItem.separator())
 
+        let aboutItem = NSMenuItem(
+            title: "About MenuBarMagnifier",
+            action: #selector(showAbout),
+            keyEquivalent: ""
+        )
+        aboutItem.target = self
+        menu.addItem(aboutItem)
+
         let quitItem = NSMenuItem(
             title: "􀆨 Quit",
             action: #selector(quitApp),
@@ -204,6 +213,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// Sets capture mode to hex color (center pixel #RRGGBB → clipboard).
     @objc private func setModeHexColor() {
         magnifierController.captureMode = .hexColor
+    }
+
+    @objc private func showAbout() {
+        AboutWindowController.shared.show(.app)
     }
 
     /// Quits the app. Uses a custom action instead of `terminate:` directly
