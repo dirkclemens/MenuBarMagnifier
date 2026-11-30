@@ -76,7 +76,7 @@ final class MagnifierView: NSView {
                 .foregroundColor: NSColor.white.withAlphaComponent(0.7),
                 .font: NSFont.systemFont(ofSize: 9, weight: .medium)
             ]
-            let str = "No Access" as NSString
+            let str = String(localized: "No Access") as NSString
             let strSize = str.size(withAttributes: attrs)
             let strRect = CGRect(
                 x: bounds.midX - strSize.width / 2,

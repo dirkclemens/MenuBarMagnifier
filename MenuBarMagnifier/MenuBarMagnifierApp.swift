@@ -64,7 +64,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         if let button = statusItem.button {
             button.image = NSImage(
                 systemSymbolName: "magnifyingglass",
-                accessibilityDescription: "Magnifier"
+                accessibilityDescription: String(localized: "Magnifier")
             )
             button.imageScaling = .scaleProportionallyDown
             button.action = #selector(statusItemClicked)
@@ -111,7 +111,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
 
         let activateItem = NSMenuItem(
-            title: "􀊫 Activate Magnifier",
+            title: "􀊫 " + String(localized: "Activate Magnifier"),
             action: #selector(activateMagnifier),
             keyEquivalent: ""
         )
@@ -122,7 +122,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         // Capture mode toggle: image vs. color
         let imageItem = NSMenuItem(
-            title: "􀵪 Copy Image",
+            title: "􀵪 " + String(localized: "Copy Image"),
             action: #selector(setModeImage),
             keyEquivalent: ""
         )
@@ -131,7 +131,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(imageItem)
 
         let colorItem = NSMenuItem(
-            title: "􀝥 Copy Color (RGBA)",
+            title: "􀝥 " + String(localized: "Copy Color (RGBA)"),
             action: #selector(setModeColor),
             keyEquivalent: ""
         )
@@ -140,7 +140,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(colorItem)
 
         let hexItem = NSMenuItem(
-            title: "􀝝 Copy Color (Hex)",
+            title: "􀝝 " + String(localized: "Copy Color (Hex)"),
             action: #selector(setModeHexColor),
             keyEquivalent: ""
         )
@@ -150,7 +150,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(NSMenuItem.separator())
         
         let launchAtLoginItem = NSMenuItem(
-            title: "Lauch at login",
+            title: String(localized: "Launch at Login"),
             action: #selector(launchAtLogin),
             keyEquivalent: ""
         )
@@ -161,7 +161,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(NSMenuItem.separator())
 
         let aboutItem = NSMenuItem(
-            title: "About MenuBarMagnifier",
+            title: String(localized: "About MenuBarMagnifier"),
             action: #selector(showAbout),
             keyEquivalent: ""
         )
@@ -169,7 +169,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(aboutItem)
 
         let quitItem = NSMenuItem(
-            title: "􀆨 Quit",
+            title: "􀆨 " + String(localized: "Quit"),
             action: #selector(quitApp),
             keyEquivalent: ""
         )

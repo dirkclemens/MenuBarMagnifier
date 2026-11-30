@@ -1,0 +1,17 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSScreenCaptureUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MenuBarMagnifier braucht die Erlaubnis zur Bildschirmaufnahme, um den Bildschirminhalt unter dem Mauszeiger aufzunehmen und zu vergrößern."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

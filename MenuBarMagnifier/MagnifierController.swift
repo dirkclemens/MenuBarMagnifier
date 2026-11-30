@@ -340,16 +340,12 @@ class MagnifierController {
     /// Shows an alert explaining how to grant screen capture permission.
     private func showPermissionAlert() {
         let alert = NSAlert()
-        alert.messageText = "Screen Recording Permission Required"
+        alert.messageText = String(localized: "Screen Recording Permission Required")
         alert.informativeText =
-            "MenuBarMagnifier needs screen recording permission to display " +
-            "the magnified screen content.\n\n" +
-            "Open System Settings → Privacy & Security → Screen Recording " +
-            "and enable the toggle for MenuBarMagnifier.\n\n" +
-            "Then restart the app."
+            String(localized: "MenuBarMagnifier needs screen recording permission to display the magnified screen content.\n\nOpen System Settings → Privacy & Security → Screen Recording and enable the toggle for MenuBarMagnifier.\n\nThen restart the app.")
         alert.alertStyle = .warning
-        alert.addButton(withTitle: "Open System Settings")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: String(localized: "Open System Settings"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
 
         NSApp.activate(ignoringOtherApps: true)
         if alert.runModal() == .alertFirstButtonReturn {
