@@ -1,3 +1,4 @@
+import Carbon.HIToolbox
 import Cocoa
 import ScreenCaptureKit
 
@@ -23,6 +24,7 @@ class MagnifierController {
     private var localLeftMouseUpMonitor: Any?
     private var globalRightMouseUpMonitor: Any?
     private var localRightMouseUpMonitor: Any?
+    private var escapeKey: EscapeHotKey?
 
     private var _updateTimer: Timer?
     private var isActive = false
@@ -112,6 +114,9 @@ class MagnifierController {
             return event
         }
 
+        // Escape – cancel (no clipboard copy)
+        escapeKey = EscapeHotKey { [weak self] in self?.cancel() }
+
         // Perform an immediate first update
         updateMagnifier()
     }
@@ -149,6 +154,9 @@ class MagnifierController {
                 self[keyPath: monitorKeyPath] = nil
             }
         }
+
+        // Give the Escape key back to the other apps
+        escapeKey = nil
 
         // Hide and release the magnifier window
         magnifierWindow?.orderOut(nil)
@@ -354,5 +362,42 @@ class MagnifierController {
             )!
             NSWorkspace.shared.open(url)
         }
+    }
+}
+
+/// Claims the Escape key system-wide for as long as the object lives. Unlike a global
+/// `NSEvent` key monitor, a hot key needs no accessibility or input monitoring permission.
+private final class EscapeHotKey {
+    private var hotKey: EventHotKeyRef?
+    private var handler: EventHandlerRef?
+    private let action: () -> Void
+
+    init(action: @escaping () -> Void) {
+        self.action = action
+
+        var event = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+        InstallEventHandler(GetApplicationEventTarget(), { _, _, userData in
+            guard let userData else { return OSStatus(eventNotHandledErr) }
+            let address = UInt(bitPattern: userData)
+            // Carbon delivers hot keys on the main thread.
+            MainActor.assumeIsolated {
+                let pointer = UnsafeMutableRawPointer(bitPattern: address)!
+                let key = Unmanaged<EscapeHotKey>.fromOpaque(pointer).takeUnretainedValue()
+                // Deferred: the action releases this object, which removes this handler.
+                DispatchQueue.main.async(execute: key.action)
+            }
+            return noErr
+        }, 1, &event, Unmanaged.passUnretained(self).toOpaque(), &handler)
+
+        let id = EventHotKeyID(signature: OSType(0x4D61_676E), id: 1) // "Magn"
+        let status = RegisterEventHotKey(UInt32(kVK_Escape), 0, id, GetApplicationEventTarget(), 0, &hotKey)
+        if status != noErr {
+            NSLog("Could not register the Escape key: %d", status)
+        }
+    }
+
+    deinit {
+        if let hotKey { UnregisterEventHotKey(hotKey) }
+        if let handler { RemoveEventHandler(handler) }
     }
 }

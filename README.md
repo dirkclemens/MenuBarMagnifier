@@ -197,8 +197,6 @@ Alternatively, right-click the app in Finder and choose "Open".
   appear black in the capture (macOS security measure).
 - **First Frames:** The first 1–2 frames after activation may show the
   fallback view while the `SCContentFilter` is being built asynchronously.
-- **Escape Key:** Requires accessibility or input monitoring permissions on
-  some macOS versions to receive global key events.
 
 ## License
 
