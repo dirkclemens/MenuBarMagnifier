@@ -112,40 +112,44 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
 
         let activateItem = NSMenuItem(
-            title: "􀊫 " + String(localized: "Activate Magnifier"),
+            title: String(localized: "Activate Magnifier"),
             action: #selector(activateMagnifier),
             keyEquivalent: ""
         )
         activateItem.target = self
+        activateItem.image = NSImage(systemSymbolName: "magnifyingglass", accessibilityDescription: nil)
         menu.addItem(activateItem)
 
         menu.addItem(NSMenuItem.separator())
 
         // Capture mode toggle: image vs. color
         let imageItem = NSMenuItem(
-            title: "􀵪 " + String(localized: "Copy Image"),
+            title: String(localized: "Copy Image"),
             action: #selector(setModeImage),
             keyEquivalent: ""
         )
         imageItem.target = self
+        imageItem.image = NSImage(systemSymbolName: "photo.tv", accessibilityDescription: nil)
         imageItem.state = magnifierController.captureMode == .image ? .on : .off
         menu.addItem(imageItem)
 
         let colorItem = NSMenuItem(
-            title: "􀝥 " + String(localized: "Copy Color (RGBA)"),
+            title: String(localized: "Copy Color (RGBA)"),
             action: #selector(setModeColor),
             keyEquivalent: ""
         )
         colorItem.target = self
+        colorItem.image = NSImage(systemSymbolName: "paintpalette", accessibilityDescription: nil)
         colorItem.state = magnifierController.captureMode == .rgbcolor ? .on : .off
         menu.addItem(colorItem)
 
         let hexItem = NSMenuItem(
-            title: "􀝝 " + String(localized: "Copy Color (Hex)"),
+            title: String(localized: "Copy Color (Hex)"),
             action: #selector(setModeHexColor),
             keyEquivalent: ""
         )
         hexItem.target = self
+        hexItem.image = NSImage(systemSymbolName: "hexagon", accessibilityDescription: nil)
         hexItem.state = magnifierController.captureMode == .hexColor ? .on : .off
         menu.addItem(hexItem)
         menu.addItem(NSMenuItem.separator())
@@ -178,11 +182,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(updateItem)
 
         let quitItem = NSMenuItem(
-            title: "􀆨 " + String(localized: "Quit"),
+            title: String(localized: "Quit"),
             action: #selector(quitApp),
             keyEquivalent: ""
         )
         quitItem.target = self
+        quitItem.image = NSImage(systemSymbolName: "power", accessibilityDescription: nil)
         menu.addItem(quitItem)
 
         return menu
