@@ -170,7 +170,7 @@ static let diameter: CGFloat = 220  // Overall lens size in points
 
 ## System Requirements
 
-- macOS 26.2 or later
+- macOS 14 Sonoma or later
 - Screen Recording permission (System Settings)
 
 ---
