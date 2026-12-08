@@ -27,6 +27,7 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			files = (
 				48BCE5981F69292BECD8FF00 /* AboutKit in Frameworks */,
+				7E1A0C4D2B9F4E0100AA0001 /* UpdateKit in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -75,6 +76,7 @@
 			productType = "com.apple.product-type.application";
 			packageProductDependencies = (
 				9AEA78859F4EDF42CF759364 /* AboutKit */,
+				7E1A0C4D2B9F4E0100AA0002 /* UpdateKit */,
 			);
 		};
 /* End PBXNativeTarget section */
@@ -111,6 +113,7 @@
 			);
 			packageReferences = (
 				8C0044A7BE1A41594B5119AB /* XCRemoteSwiftPackageReference "AboutKit" */,
+				7E1A0C4D2B9F4E0100AA0003 /* XCLocalSwiftPackageReference "../UpdateKit" */,
 			);
 		};
 /* End PBXProject section */
@@ -397,7 +400,18 @@
 			package = 8C0044A7BE1A41594B5119AB /* XCRemoteSwiftPackageReference "AboutKit" */;
 			productName = AboutKit;
 		};
+		7E1A0C4D2B9F4E0100AA0002 /* UpdateKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = UpdateKit;
+		};
 /* End XCSwiftPackageProductDependency section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7E1A0C4D2B9F4E0100AA0003 /* XCLocalSwiftPackageReference "../UpdateKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../UpdateKit;
+		};
+/* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
 		8C0044A7BE1A41594B5119AB /* XCRemoteSwiftPackageReference "AboutKit" */ = {
@@ -412,6 +426,7 @@
 
 /* Begin PBXBuildFile section */
 		48BCE5981F69292BECD8FF00 /* AboutKit in Frameworks */ = {isa = PBXBuildFile; productRef = 9AEA78859F4EDF42CF759364 /* AboutKit */; };
+		7E1A0C4D2B9F4E0100AA0001 /* UpdateKit in Frameworks */ = {isa = PBXBuildFile; productRef = 7E1A0C4D2B9F4E0100AA0002 /* UpdateKit */; };
 /* End PBXBuildFile section */
 	};
 	rootObject = 43CE46CD2F6ACE3D00F599AD /* Project object */;

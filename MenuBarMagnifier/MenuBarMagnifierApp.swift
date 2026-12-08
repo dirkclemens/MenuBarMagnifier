@@ -5,6 +5,7 @@
 
 import AboutKit
 import SwiftUI
+import UpdateKit
 import Cocoa
 import ServiceManagement
 
@@ -17,7 +18,7 @@ struct MenuBarMagnifierApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     init() {
-        UpdateChecker.checkForUpdate()
+        Updater.shared.start(.app)
     }
 
     var body: some Scene {
@@ -168,6 +169,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         aboutItem.target = self
         menu.addItem(aboutItem)
 
+        let updateItem = NSMenuItem(
+            title: String(localized: "Check for Updates…"),
+            action: #selector(checkForUpdates),
+            keyEquivalent: ""
+        )
+        updateItem.target = self
+        menu.addItem(updateItem)
+
         let quitItem = NSMenuItem(
             title: "􀆨 " + String(localized: "Quit"),
             action: #selector(quitApp),
@@ -213,6 +222,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// Sets capture mode to hex color (center pixel #RRGGBB → clipboard).
     @objc private func setModeHexColor() {
         magnifierController.captureMode = .hexColor
+    }
+
+    @objc private func checkForUpdates() {
+        Updater.shared.checkNow()
     }
 
     @objc private func showAbout() {

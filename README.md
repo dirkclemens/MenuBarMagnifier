@@ -25,6 +25,11 @@ the magnified area or the pixel color is copied to the clipboard.
 
 ---
 
+## Updates
+
+The app tells you when a new version is available, with a link to the download. “Check for
+Updates…” in the menu checks right away.
+
 ## Capture Modes
 
 The context menu lets you switch between three clipboard modes:
